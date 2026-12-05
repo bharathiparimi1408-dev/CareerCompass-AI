@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personalized Learning Roadmap</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<section class="recommendations-section" data-career="{{ selected_career | default(' ') }}">
+    <h1>Personalized Learning Roadmap</h1>
+    <p class="subtitle">Choose your career and discover what skills you need to learn.</p>
+
+    {% if message %}
+        <h3>{{ message }}</h3>
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('learning_roadmap') }}">
+        <label for="career">Select Your Career:</label>
+
+        <select name="career" id="career" required>
+            <option value="">-- Select Career --</option>
+            {% for career in careers %}
+                <option value="{{ career }}">{{ career }}</option>
+            {% endfor %}
+        </select>
+
+        <button type="submit">Generate Roadmap</button>
+    </form>
+
+   {% if roadmap %}
+    <h2>{{ selected_career }} - Learning Plan</h2>
+
+    <div class="progress-container">
+        <h3>Your Learning Progress</h3>
+
+        <p id="progress-text">0 of {{ roadmap|length }} skills completed</p>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="learning-progress"></div>
+        </div>
+    </div>
+
+    <div class="recommendation-container">
+        {% for item in roadmap %}
+            <div class="recommendation-card">
+                <h3>{{ item.skill }}</h3>
+
+                <p><strong>Learning Topic:</strong>
+                    {{ item.topic }}
+                </p>
+
+                <p><strong>Suggested Activity:</strong>
+                    {{ item.activity }}
+                </p>
+                <p><strong>Learning Resource:</strong></p>
+
+                <a href="{{ item.resource }}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="resource-link">
+                    Learn {{ item.skill }}
+                </a>
+
+                <label class="complete-label">
+                    <input type="checkbox" class="skill-checkbox" data-skill="{{ item.skill }}">
+                    Mark as Completed
+                </label>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+    <a href="{{ url_for('home') }}" class="back-button">Back to Home</a>
+</section>
+<script>
+const checkboxes = document.querySelectorAll(".skill-checkbox");
+const progressBar = document.getElementById("learning-progress");
+const progressText = document.getElementById("progress-text");
+
+const career = document.querySelector(
+    ".recommendations-section"
+).dataset.career;
+
+const storageKey = "learning_progress_" + career;
+
+if (checkboxes.length > 0 && progressBar && progressText) {
+
+    // Load saved progress
+    let savedProgress = [];
+
+    try {
+        savedProgress = JSON.parse(
+            localStorage.getItem(storageKey) || "[]"
+        );
+    } catch (error) {
+        savedProgress = [];
+    }
+
+    checkboxes.forEach(function(checkbox) {
+
+        const skill = checkbox.dataset.skill;
+
+        if (savedProgress.includes(skill)) {
+            checkbox.checked = true;
+        }
+
+        checkbox.addEventListener("change", updateProgress);
+    });
+
+    function updateProgress() {
+
+        const total = checkboxes.length;
+        const completed = [];
+
+        checkboxes.forEach(function(checkbox) {
+            if (checkbox.checked) {
+                completed.push(checkbox.dataset.skill);
+            }
+        });
+
+        const percentage = (completed.length / total) * 100;
+
+        progressBar.style.width = percentage + "%";
+
+        progressText.textContent =
+            completed.length + " of " + total +
+            " skills completed";
+
+        localStorage.setItem(
+            storageKey,
+            JSON.stringify(completed)
+        );
+    }
+
+    updateProgress();
+}
+</script>
+</body>
+</html>

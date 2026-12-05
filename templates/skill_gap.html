@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Skill Gap Analysis</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f3f6fc;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 650px;
+            margin: auto;
+        }
+
+        select, button {
+            padding: 12px;
+            margin: 10px;
+            border-radius: 6px;
+        }
+
+        button {
+            background: #405de6;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .matched {
+            color: green;
+        }
+
+        .missing {
+            color: red;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Skill Gap Analysis</h1>
+
+    <p>Discover the skills you need for your dream career.</p>
+
+    {% if careers %}
+    <form method="POST">
+
+        <select name="career" required>
+            <option value="">Select Your Career</option>
+
+            {% for c in careers %}
+            <option value="{{ c }}">{{ c }}</option>
+            {% endfor %}
+
+        </select>
+
+        <button type="submit">Analyze Skills</button>
+
+    </form>
+    {% endif %}
+
+    {% if message %}
+        <h3>{{ message }}</h3>
+    {% endif %}
+
+    {% if career %}
+
+        <h2>{{ career }}</h2>
+
+        <h2>Skill Match: {{ percentage }}%</h2>
+
+        <h3 class="matched">Skills You Have</h3>
+
+        {% for skill in matched %}
+            <p>✓ {{ skill }}</p>
+        {% endfor %}
+
+        <h3 class="missing">Skills You Need to Learn</h3>
+
+        {% for skill in missing %}
+            <p>• {{ skill }}</p>
+        {% endfor %}
+
+    {% endif %}
+
+    <br>
+    <a href="/">Back to Home</a>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Score - CareerCompass AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="resume-score-page">
+
+    <h1>Resume Score and Analysis</h1>
+
+    {% if message %}
+        <p>{{ message }}</p>
+    {% else %}
+
+    <div class="overall-score">
+        <h2>Overall Resume Score</h2>
+        <h1>{{ analysis.total_score }}/100</h1>
+    </div>
+
+    <div class="score-grid">
+
+        <div class="score-card">
+            <h3>Skills Score</h3>
+            <h2>{{ analysis.skills_score }}/40</h2>
+        </div>
+
+        <div class="score-card">
+            <h3>Sections Score</h3>
+            <h2>{{ analysis.sections_score }}/40</h2>
+        </div>
+
+        <div class="score-card">
+            <h3>Contact Score</h3>
+            <h2>{{ analysis.contact_score }}/10</h2>
+        </div>
+
+        <div class="score-card">
+            <h3>Content Score</h3>
+            <h2>{{ analysis.content_score }}/10</h2>
+        </div>
+
+    </div>
+
+    <div class="analysis-card">
+        <h2>Resume Sections Found</h2>
+
+        {% for section in analysis.sections_found %}
+            <p>✓ {{ section }}</p>
+        {% endfor %}
+    </div>
+
+    <div class="analysis-card">
+        <h2>Resume Improvement Suggestions</h2>
+
+        {% for suggestion in analysis.suggestions %}
+            <p>• {{ suggestion }}</p>
+        {% endfor %}
+    </div>
+
+    {% endif %}
+
+    <div class="back-button-container">
+        <a href="{{ url_for('dashboard') }}" class="back-button">
+            Back to Dashboard
+        </a>
+    </div>
+
+</div>
+
+</body>
+</html>

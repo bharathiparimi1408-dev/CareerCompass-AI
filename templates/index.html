@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CareerCompass AI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    
+    <nav class="main-navbar">
+    <div class="logo">CareerCompass AI</div>
+
+    <div class="nav-links">
+        <a href="{{ url_for('home') }}">Home</a>
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('skill_gap') }}">Skill Gap</a>
+        <a href="{{ url_for('career_recommendations') }}">Careers</a>
+        <a href="{{ url_for('learning_roadmap') }}">Learning Roadmap</a>
+    </div>
+</nav>
+
+    <section class="hero" id="home">
+
+        <div class="hero-content">
+
+            <p class="tagline">YOUR FUTURE STARTS HERE</p>
+
+            <h1>
+                Discover Your Career Path
+                With <span>Artificial Intelligence</span>
+            </h1>
+
+            <p class="description">
+                Analyze your skills, identify skill gaps,
+                and discover career opportunities with
+                intelligent career guidance.
+            </p>
+
+            <a href="#features" class="main-button">
+                Explore Features
+            </a>
+
+        </div>
+
+    </section>
+    <section class="upload-section" id="upload">
+
+    <h2>Analyze Your Resume</h2>
+
+    <p>Upload your resume to discover your skills
+       and explore career opportunities.</p>
+
+    <form action="/upload" method="POST"
+          enctype="multipart/form-data">
+
+        <input type="file" name="resume"
+               accept=".pdf" required>
+
+        <button type="submit">
+            Upload Resume
+        </button>
+
+    </form>
+
+    {% if message %}
+    <p class="message">{{ message }}</p>
+{% endif %}
+
+{% if skills is defined %}
+    <div class="skills-result">
+
+        <h3>Skills Found in Your Resume</h3>
+
+        {% if skills %}
+            {% for skill in skills %}
+                <span class="skill-tag">{{ skill }}</span>
+            {% endfor %}
+        {% else %}
+            <p>No matching skills found.</p>
+        {% endif %}
+
+    </div>
+{% endif %}
+
+</section>
+    <section class="features" id="features">
+
+        <h2>Our Features</h2>
+
+        <div class="feature-container">
+
+            <div class="feature-card">
+                <h3>Resume Analyzer</h3>
+                <p>Upload your resume and identify your skills.</p>
+            </div>
+
+            <div class="feature-card">
+                <h3>Skill Gap Analysis</h3>
+                <p>Discover the skills you need for your career.</p>
+            </div>
+
+            <div class="feature-card">
+                <h3>Career Recommendations</h3>
+                <p>Explore suitable career opportunities.</p>
+            </div>
+
+            <div class="feature-card">
+                <h3>Learning Roadmap</h3>
+                <p>Get a personalized learning path.</p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="about" id="about">
+        <h2>About CareerCompass AI</h2>
+        <p>
+            CareerCompass AI helps students understand
+            their skills and make informed career decisions
+            using Artificial Intelligence and Data Science.
+        </p>
+    </section>
+
+    <footer>
+        <p>© 2026 CareerCompass AI | Intelligent Career Guidance</p>
+    </footer>
+
+</body>
+</html>

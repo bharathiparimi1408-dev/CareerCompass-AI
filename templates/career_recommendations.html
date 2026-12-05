@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Career Recommendations | CareerCompass AI</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<script>
+document.querySelectorAll(".progress-fill").forEach(function(bar) {
+    bar.style.width = bar.dataset.width + "%";
+});
+</script>
+<body>
+
+<section class="recommendations-section">
+
+    <h1>Career Recommendations</h1>
+
+    <p class="subtitle">
+        Explore careers based on your resume skills.
+    </p>
+
+    {% if message %}
+        <h3>{{ message }}</h3>
+    {% endif %}
+
+    <div class="recommendation-container">
+
+        {% for item in recommendations %}
+
+        <div class="recommendation-card">
+
+            <h2>{{ item.career }}</h2>
+
+            <p class="match-label">Skill Match</p>
+
+            <p class="match-percentage">
+                {{ item.percentage }}%
+            </p>
+
+            <div class="progress-bar">
+                <div class="progress-fill"
+                     data-width="{{ item.percentage }}%">
+                </div>
+            </div>
+
+            <h3 class="skills-heading">
+                Matched Skills
+            </h3>
+
+            {% for skill in item.matched %}
+                <span class="skill-tag">
+                    {{ skill }}
+                </span>
+            {% endfor %}
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <a href="{{ url_for('home') }}" class="back-button">
+        Back to Home
+    </a>
+
+</section>
+
+</body>
+</html>

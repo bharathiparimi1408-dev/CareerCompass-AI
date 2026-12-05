@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CareerCompass AI Dashboard</title>
+
+    <!-- Chart.js Library -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- CSS File -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<section class="dashboard-section">
+
+    <!-- Dashboard Heading -->
+    <h1>CareerCompass AI</h1>
+
+    <p class="subtitle">
+        Your Personal Career Guidance Dashboard
+    </p>
+
+
+    <!-- Dashboard Summary Cards -->
+    <div class="dashboard-summary">
+
+        <div class="summary-card">
+            <h3>Total Skills Found</h3>
+            <h2>{{ total_skills }}</h2>
+        </div>
+
+        <div class="summary-card">
+            <h3>Available Careers</h3>
+            <h2>{{ total_careers }}</h2>
+        </div>
+
+        <div class="summary-card">
+
+            <h3>Best Matching Career</h3>
+
+            {% if best_career %}
+
+                <h2>{{ best_career.career }}</h2>
+
+                <p>
+                    {{ best_career.percentage }}% Career Match
+                </p>
+
+                <div class="career-progress">
+                    <div class="career-progress-fill"
+                         data-percentage="{{ best_career.percentage }}">
+                    </div>
+                </div>
+
+            {% else %}
+
+                <p>Upload your resume first.</p>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- Resume Score Card -->
+    <div class="dashboard-card resume-score-dashboard">
+
+        <h2>Resume Score</h2>
+
+        <p>
+            Check your resume score, section analysis
+            and improvement suggestions.
+        </p>
+
+        <a href="{{ url_for('resume_score') }}">
+            Check Resume Score
+        </a>
+
+    </div>
+
+
+    <!-- Resume Skill Coverage -->
+    <div class="readiness-card">
+
+        <h2>Resume Skill Coverage</h2>
+
+        <div class="readiness-bar">
+
+            <div class="readiness-fill"
+                 data-readiness="{{ readiness }}">
+            </div>
+
+        </div>
+
+        <h3>{{ readiness }}% Completed</h3>
+
+        <p>
+            Your resume's skill coverage across
+            the available career paths.
+        </p>
+
+    </div>
+
+
+    <!-- Resume Analysis Statistics -->
+    <div class="dashboard-summary statistics-summary">
+
+        <div class="summary-card">
+            <h3>Matched Skills</h3>
+            <h2>{{ total_matched }}</h2>
+        </div>
+
+        <div class="summary-card">
+            <h3>Missing Skills</h3>
+            <h2>{{ total_missing }}</h2>
+        </div>
+
+        <div class="summary-card">
+            <h3>Career Readiness</h3>
+            <h2>{{ readiness }}%</h2>
+        </div>
+
+    </div>
+
+
+    <!-- Career Match Analysis Chart -->
+    <div class="chart-container">
+
+        <h2>Career Match Analysis</h2>
+
+        <canvas
+            id="careerChart"
+            data-labels='{{ career_labels | tojson | forceescape }}'
+            data-percentages='{{ career_percentages | tojson | forceescape }}'>
+        </canvas>
+
+    </div>
+
+
+    <!-- Dashboard Features Heading -->
+    <h2 class="features-heading">
+        Explore CareerCompass AI
+    </h2>
+
+
+    <!-- Dashboard Feature Cards -->
+    <div class="dashboard-container">
+
+        <!-- Resume Analysis -->
+        <div class="dashboard-card">
+
+            <h2>Resume Analysis</h2>
+
+            <p>
+                Upload and analyze your resume
+                to identify your skills.
+            </p>
+
+            <a href="{{ url_for('home') }}">
+                Explore Feature
+            </a>
+
+        </div>
+
+
+        <!-- Skill Gap Analysis -->
+        <div class="dashboard-card">
+
+            <h2>Skill Gap Analysis</h2>
+
+            <p>
+                Discover the skills you need
+                to improve for your career.
+            </p>
+
+            <a href="{{ url_for('skill_gap') }}">
+                Explore Feature
+            </a>
+
+        </div>
+
+
+        <!-- Career Recommendations -->
+        <div class="dashboard-card">
+
+            <h2>Career Recommendations</h2>
+
+            <p>
+                Find career options based
+                on your resume skills.
+            </p>
+
+            <a href="{{ url_for('career_recommendations') }}">
+                Explore Feature
+            </a>
+
+        </div>
+
+
+        <!-- Learning Roadmap -->
+        <div class="dashboard-card">
+
+            <h2>Learning Roadmap</h2>
+
+            <p>
+                Get learning topics and activities
+                for missing skills.
+            </p>
+
+            <a href="{{ url_for('learning_roadmap') }}">
+                Explore Feature
+            </a>
+
+        </div>
+
+
+        <!-- User Profile -->
+        <div class="dashboard-card">
+
+            <h2>My Profile</h2>
+
+            <p>
+                View your resume skills
+                and career summary.
+            </p>
+
+            <a href="{{ url_for('profile') }}">
+                View Profile
+            </a>
+
+        </div>
+
+
+        <!-- Download Report -->
+        <div class="dashboard-card">
+
+            <h2>Resume Analysis Report</h2>
+
+            <p>
+                Download your resume skills
+                and career matching report.
+            </p>
+
+            <a href="{{ url_for('download_report') }}">
+                Download Report
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- Career Match Chart JavaScript -->
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const chartElement = document.getElementById("careerChart");
+
+    if (!chartElement) {
+        console.error("Career chart canvas not found.");
+        return;
+    }
+
+    if (typeof Chart === "undefined") {
+        console.error("Chart.js library did not load.");
+        return;
+    }
+
+    const careerLabels = JSON.parse(
+        chartElement.dataset.labels
+    );
+
+    const careerPercentages = JSON.parse(
+        chartElement.dataset.percentages
+    );
+
+    new Chart(chartElement, {
+
+        type: "bar",
+
+        data: {
+
+            labels: careerLabels,
+
+            datasets: [{
+
+                label: "Career Match (%)",
+
+                data: careerPercentages,
+
+                backgroundColor: "#2563eb",
+
+                borderRadius: 8
+
+            }]
+
+        },
+
+        options: {
+
+            responsive: true,
+
+            maintainAspectRatio: true,
+
+            scales: {
+
+                y: {
+
+                    beginAtZero: true,
+
+                    max: 100,
+
+                    title: {
+
+                        display: true,
+
+                        text: "Match Percentage"
+
+                    }
+
+                }
+
+            },
+
+            plugins: {
+
+                legend: {
+
+                    display: true
+
+                }
+
+            }
+
+        }
+
+    });
+
+});
+
+</script>
+
+
+<!-- Progress Bars JavaScript -->
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    // Best Career Progress Bar
+    const careerBar = document.querySelector(
+        ".career-progress-fill"
+    );
+
+    if (careerBar) {
+
+        careerBar.style.width =
+            Number(careerBar.dataset.percentage) + "%";
+
+    }
+
+
+    // Resume Readiness Progress Bar
+    const readinessBar = document.querySelector(
+        ".readiness-fill"
+    );
+
+    if (readinessBar) {
+
+        readinessBar.style.width =
+            Number(readinessBar.dataset.readiness) + "%";
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>

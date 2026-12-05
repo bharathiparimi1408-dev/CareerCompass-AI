@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Profile | CareerCompass AI</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<section class="profile-section">
+
+    <h1>My Career Profile</h1>
+
+    <p class="subtitle">
+        Your resume skills and career summary
+    </p>
+
+    {% if total_skills > 0 %}
+
+    <div class="profile-card">
+        <h2>Resume Analysis</h2>
+        <p>Total Skills Identified:
+            <strong>{{ total_skills }}</strong>
+        </p>
+    </div>
+
+    <div class="profile-card">
+        <h2>My Skills</h2>
+
+        {% for skill in resume_skills %}
+            <span class="skill-tag">{{ skill }}</span>
+        {% endfor %}
+    </div>
+
+    <div class="profile-card">
+        <h2>Best Matching Career</h2>
+
+        {% if best_career %}
+            <h3>{{ best_career.career }}</h3>
+
+            <p>Skill Match:
+                <strong>{{ best_career.percentage }}%</strong>
+            </p>
+        {% endif %}
+    </div>
+
+    {% else %}
+
+    <div class="profile-card">
+        <h2>No Resume Uploaded</h2>
+        <p>Please upload your resume to view your career profile.</p>
+        <a href="{{ url_for('home') }}">Upload Resume</a>
+    </div>
+    
+    {% endif %}
+
+    <a href="{{ url_for('dashboard') }}" class="back-button">
+        Back to Dashboard
+    </a>
+
+</section>
+<div class="report-download">
+    <a href="{{ url_for('download_report') }}">
+        Download Resume Analysis Report
+    </a>
+</div>
+
+</body>
+</html>
